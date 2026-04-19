@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classification & Clustering — CISC 271</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="topic.css">
+<style>:root { --page-color: #c0392b; }</style>
+</head>
+<body>
+<nav class="topnav"><a href="index.html" class="back">← HOME</a><span class="topnav-sep">|</span><span class="topnav-title">07 · Classification &amp; Clustering</span><button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark/light mode">
+    <span class="icon" id="themeIcon">☀</span><span id="themeLabel">LIGHT</span>
+  </button>
+</nav>
+<div class="page-wrap">
+<div class="topic-header">
+<div class="topic-eyebrow">Classes 20–23 · 25 · Test 4 · Final Q11–Q13</div>
+<h1>Classification<br>&amp; Clustering</h1>
+<p class="intro">K-means clustering finds centroids unsupervised. Those centroids define a separating hyperplane. Confusion matrices, ROC curves, and logistic probability evaluate and refine the classifier.</p>
+</div>
+
+<div class="section-head"><h2>K-Means Clustering</h2></div>
+
+<div class="formula-block">
+<h3>K-Means Algorithm</h3>
+<div class="math-display">Method 1 (initialize partitions):
+  1. Randomly initialize k partitions
+  2. While not converged:
+     a. For each partition i: compute centroid ⃗gᵢ (observation nearest to mean)
+     b. For each observation: assign to nearest centroid
+
+Method 2 (initialize centroids):
+  1. Randomly select k centroids ⃗gᵢ from data
+  2. While not converged:
+     a. For each observation: assign to nearest centroid
+     b. For each cluster: compute new centroid</div>
+<p>Both methods converge to the same fixed point. The centroid is the member of the cluster <em>nearest to the cluster mean</em> (not the mean itself, since the mean may not be a data point).</p>
+</div>
+
+<div class="section-head"><h2>Separating Hyperplane from Centroids</h2></div>
+
+<div class="formula-block">
+<h3>Hyperplane Between Two Centroids</h3>
+<div class="math-display">Given: centroids ⃗g₁ (class +1) and ⃗g₂ (class −1)
+
+Direction vector:  ⃗m = ⃗g₁ − ⃗g₂
+Midpoint:          ⃗h = (⃗g₁ + ⃗g₂)/2
+Bias scalar:       b = −⃗hᵀ⃗m  (so that ⃗m·⃗h + b = 0)
+
+General hyperplane H:  ⃗mᵀ⃗x + b ≥ 0  →  class +1
+                       ⃗mᵀ⃗x + b < 0   →  class −1</div>
+<p>Any point equidistant from both centroids lies on the hyperplane. This is derived by expanding $\|\vec{t}-\vec{g}_1\|^2 = \|\vec{t}-\vec{g}_2\|^2$.</p>
+</div>
+
+<div class="formula-block">
+<h3>Unit Normal Form</h3>
+<div class="math-display">$$\vec{n} = \frac{\vec{m}}{\|\vec{m}\|} \qquad c = \frac{b}{\|\vec{m}\|}$$
+
+Unit hyperplane H:  ⃗nᵀ⃗x + c = 0
+
+Signed distance of ⃗a to H:  d = ⃗nᵀ⃗a + c</div>
+<p>The unit normal form uses a vector of magnitude 1. The signed distance $d = \vec{n}^T\vec{a} + c$ is the perpendicular distance from the hyperplane: positive on the +1 side, negative on the $-1$ side.</p>
+</div>
+
+<div class="section-head"><h2>Logistic Probability</h2></div>
+
+<div class="formula-block">
+<h3>Logistic (Sigmoid) Function</h3>
+<div class="math-display">$$p(\vec{a}) = \frac{1}{1+e^{-(\vec{n}^T\vec{a}+c)}} = \frac{1}{1+e^{-d}}$$</div>
+<p>Maps the signed distance $d$ to a probability in $(0,1)$. When $d = 0$ (on the hyperplane): $p = 0.5$. When $d \to +\infty$: $p \to 1$. When $d \to -\infty$: $p \to 0$.</p>
+<div class="note">To use with general hyperplane (⃗m, b): first convert to unit form ⃗n = ⃗m/‖⃗m‖, c = b/‖⃗m‖, then compute d = ⃗n·⃗a + c, then p = 1/(1+e⁻ᵈ).</div>
+</div>
+
+<div class="formula-block">
+<h3>Odds and Probability</h3>
+<div class="math-display">$$s = \frac{p}{1-p} \qquad p = \frac{s}{1+s}$$</div>
+<p>Odds $s$ is the ratio of the probability of the event to the probability of the non-event.</p>
+</div>
+
+<div class="section-head"><h2>Confusion Matrix</h2></div>
+
+<div class="formula-block">
+<h3>Confusion Matrix Structure</h3>
+<div class="math-display">              | Classified +1 | Classified −1 |
+Label +1      |     TP         |     FN         |  P = TP+FN
+Label −1      |     FP         |     TN         |  N = FP+TN
+
+TPR (sensitivity) = TP/P    TNR (specificity) = TN/N
+FPR (Type I rate) = FP/N    FNR (Type II rate) = FN/P
+ACC = TP + TN  (total correct count)</div>
+<p>For threshold $\theta$: classify as $+1$ if score $z_i \geq \theta$, else $-1$. Work through each observation: compare label vs. classification to find TP/FP/TN/FN.</p>
+</div>
+
+<div class="section-head"><h2>ROC Curve and AUC</h2></div>
+
+<div class="formula-block">
+<h3>ROC Vector</h3>
+<div class="math-display">$$\vec{v} = \begin{bmatrix}\text{FPR} \\ \text{TPR}\end{bmatrix} = \begin{bmatrix}1 - \text{TNR} \\ \text{TPR}\end{bmatrix}$$</div>
+<p>One ROC point per threshold $\theta$. Plot TPR vs. FPR as $\theta$ varies. Ideal classifier: top-left corner (FPR=0, TPR=1). Random classifier: diagonal line. AUC = area under the ROC curve $\in [0,1]$.</p>
+</div>
+
+<div class="section-head"><h2>Practice Problems</h2></div>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 4 · Q1</span>
+<span class="q-text">$\vec{n}_1 = [-0.667, 0.333, 0.667]^T$, $c_1 = -1$. Classify $\vec{a}_1=[5,0,1]$ and $\vec{a}_2=[1,2,5]$.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$d = \vec{n}^T\vec{a} + c$:<br>
+$\vec{a}_1$: $5(-0.667)+0(0.333)+1(0.667)-1 = -3.335+0.667-1 = -3.668 < 0$ → <strong>negative</strong><br>
+$\vec{a}_2$: $1(-0.667)+2(0.333)+5(0.667)-1 = -0.667+0.666+3.335-1 = 2.334 > 0$ → <strong>positive</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 4 · Q2</span>
+<span class="q-text">Scores $z_i$ and labels $y_i$ given below. With $\theta=2$, find the confusion matrix. Scores: $-3,-2.5,-2,-1,0.5,1,2.5,3,3.5,5,5.5,6$. Labels: $-1,+1,-1,-1,-1,+1,+1,+1,-1,+1,+1,+1$.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Classified $+1$ ($z \geq 2$): $2.5,3,3.5,5,5.5,6$ with labels $+1,+1,-1,+1,+1,+1$ → TP=5, FP=1<br>
+Classified $-1$ ($z < 2$): $-3,-2.5,-2,-1,0.5,1$ with labels $-1,+1,-1,-1,-1,+1$ → FN=2, TN=4<br><br>
+$C_2 = \begin{bmatrix}5&2\\1&4\end{bmatrix}$
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 4 · Q6</span>
+<span class="q-text">$\vec{m}_6 = [-4,3]^T$, $b_6 = 7$, $\vec{a}_6 = [2,1]$. Find $p(\vec{a}_6)$.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$\|\vec{m}\| = \sqrt{16+9} = 5$. Unit form: $\vec{n} = [-0.8, 0.6]^T$, $c = 7/5 = 1.4$.<br>
+$d = 2(-0.8)+1(0.6)+1.4 = -1.6+0.6+1.4 = 0.4$<br>
+$p = 1/(1+e^{-0.4}) \approx 1/1.670 \approx \mathbf{0.60}$
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">2025 Final · Q11</span>
+<span class="q-text">Centroids $\vec{g}_1=[2,3,2]^T$, $\vec{g}_2=[4,2,4]^T$. Find bias scalar $c_{11}$ for the unit-normal hyperplane.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$\vec{m} = \vec{g}_1-\vec{g}_2 = [-2,1,-2]^T$, $\|\vec{m}\| = \sqrt{4+1+4} = 3$<br>
+$\vec{h} = (\vec{g}_1+\vec{g}_2)/2 = [3, 2.5, 3]^T$<br>
+$b = -\vec{h}^T\vec{m} = -(3(-2)+2.5(1)+3(-2)) = -(-6+2.5-6) = 9.5$<br>
+$c = b/\|\vec{m}\| = 9.5/3 \approx \mathbf{3.167}$ (Answer: c)
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">2025 Final · Q12</span>
+<span class="q-text">$\vec{m}_{12}=[4,-3]^T$, $b_{12}=-5$, $\vec{x}_{12}=[2,2]^T$. Find $p(\vec{x}_{12})$.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$\|\vec{m}\| = 5$, $\vec{n} = [0.8,-0.6]^T$, $c = -5/5 = -1$<br>
+$d = 2(0.8)+2(-0.6)-1 = 1.6-1.2-1 = -0.6$<br>
+$p = 1/(1+e^{0.6}) \approx 1/2.822 \approx \mathbf{0.35}$ (Answer: c)
+</div>
+</div>
+</details>
+
+</div>
+<footer><span>CISC 271 · Classification &amp; Clustering</span><a href="index.html" style="color:var(--muted);text-decoration:none;">← Back to Home</a></footer>
+</body></html>

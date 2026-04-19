@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eigenvalues & Eigenvectors — CISC 271</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="topic.css">
+<style>:root { --page-color: #c0392b; }</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="back">← HOME</a>
+  <span class="topnav-sep">|</span>
+  <span class="topnav-title">01 · Eigenvalues &amp; Eigenvectors</span>
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark/light mode">
+    <span class="icon" id="themeIcon">☀</span><span id="themeLabel">LIGHT</span>
+  </button>
+</nav>
+
+<div class="page-wrap">
+
+  <div class="topic-header">
+    <div class="topic-eyebrow">Classes 2 · 7 · 8 · Tests 1 &amp; Final Q1–Q2</div>
+    <h1>Eigenvalues &amp;<br>Eigenvectors</h1>
+    <p class="intro">The eigenvalue equation describes how a matrix transforms certain special vectors — scaling them without changing their direction. These appear throughout data analysis: in PCA, graph clustering, spectral decomposition, and more.</p>
+  </div>
+
+  <!-- EIGENVALUE BASICS -->
+  <div class="section-head"><h2>The Eigenvalue Equation</h2></div>
+
+  <div class="formula-block">
+    <h3>Definition</h3>
+    <div class="math-display">$$A\vec{v} = \lambda\vec{v}, \quad \vec{v} \neq \vec{0}$$</div>
+    <p>$A \in \mathbb{R}^{n \times n}$ is square. $\lambda \in \mathbb{R}$ is the eigenvalue (scalar). $\vec{v} \in \mathbb{R}^n$ is the eigenvector. The eigenvector is not changed in direction by the linear transformation $A$ — only its magnitude is scaled by $\lambda$.</p>
+  </div>
+
+  <div class="formula-block">
+    <h3>Characteristic Polynomial &amp; Equation</h3>
+    <div class="math-display">$$F(\lambda) \stackrel{\text{def}}{=} \det(A - \lambda I) = 0$$</div>
+    <p>Rearranging the eigenvalue equation: $(A - \lambda I)\vec{v} = \vec{0}$. For non-trivial $\vec{v} \neq \vec{0}$ to exist, the matrix $A - \lambda I$ must be singular, i.e. its determinant is zero. This gives the characteristic equation. For a $2 \times 2$ matrix $A = \begin{bmatrix}a&b\\c&d\end{bmatrix}$:</p>
+    <div class="math-display">$$\lambda^2 - (a+d)\lambda + (ad - bc) = 0 \quad \Longrightarrow \quad \lambda^2 - \text{tr}(A)\lambda + \det(A) = 0$$</div>
+  </div>
+
+  <!-- EIGENFACTS -->
+  <div class="section-head"><h2>Eigenfacts — Matrix Properties and Eigenvalues</h2></div>
+
+  <div class="formula-block">
+    <h3>Trace and Determinant</h3>
+    <div class="math-display">$$\text{tr}(A) = \sum_{i=1}^n a_{ii} = \sum_{j=1}^n \lambda_j \qquad \det(A) = \prod_{j=1}^n \lambda_j$$</div>
+    <p>These two facts are the most powerful shortcuts for finding unknown eigenvalues. If you know some eigenvalues and the trace/det, you can solve for the rest without finding the characteristic polynomial.</p>
+  </div>
+
+  <div class="formula-block">
+    <h3>Properties of Related Matrices</h3>
+    <div class="math-display">Transpose A^T:     same eigenvalues as A (different eigenvectors)
+Inverse A^{-1}:    eigenvalues = {1/λ₁, 1/λ₂, ..., 1/λₙ}
+Shift A + cI:      eigenvalues = {λ₁+c, λ₂+c, ..., λₙ+c}
+Power A^k:         eigenvalues = {λ₁^k, λ₂^k, ..., λₙ^k}
+Similar C = P⁻¹AP: same eigenvalues as A (for invertible P)</div>
+    <p>The eigenvectors are preserved for $A^{-1}$, $A + cI$, and $A^k$ — only the eigenvalues change. For $A^T$, the eigenvalues are the same but the eigenvectors are generally different.</p>
+    <div class="note">MATLAB: [V,D] = eig(A) returns eigenvectors as columns of V, eigenvalues on diagonal of D.</div>
+  </div>
+
+  <div class="formula-block">
+    <h3>Triangular Matrices</h3>
+    <div class="math-display">If A is upper or lower triangular, then:
+λⱼ = aⱼⱼ   (diagonal entries ARE the eigenvalues)</div>
+    <p>This is the most tested fact on every CISC 271 exam. For a triangular matrix, you can read the eigenvalues directly off the diagonal without any calculation. This applies even if the matrix has complex off-diagonal entries.</p>
+  </div>
+
+  <!-- DIAGONALIZATION -->
+  <div class="section-head"><h2>Diagonalization</h2></div>
+
+  <div class="formula-block">
+    <h3>Diagonalization of A</h3>
+    <div class="math-display">$$A = V\Lambda V^{-1}$$</div>
+    <p>where $V = [\vec{v}_1 \; \vec{v}_2 \; \cdots \; \vec{v}_n]$ is the matrix of eigenvectors (columns) and $\Lambda = \text{diag}(\lambda_1, \ldots, \lambda_n)$. This holds if and only if $V$ is invertible (eigenvectors are linearly independent). A sufficient condition: all eigenvalues are distinct.</p>
+  </div>
+
+  <div class="formula-block">
+    <h3>Similar Matrices</h3>
+    <div class="math-display">$$A \sim C \iff \exists \text{ invertible } P : A = P^{-1}CP$$</div>
+    <p>Similar matrices share the same eigenvalues (but generally different eigenvectors). Their traces and determinants are also equal.</p>
+  </div>
+
+  <!-- SYMMETRIC MATRICES -->
+  <div class="section-head"><h2>Symmetric Matrices &amp; Spectral Theorem</h2></div>
+
+  <div class="formula-block">
+    <h3>Properties of Symmetric Matrices ($B = B^T$)</h3>
+    <div class="math-display">1. Every eigenvalue is real
+2. Eigenvectors for distinct eigenvalues are orthogonal
+3. The eigenvectors form an orthonormal basis</div>
+    <p>Proof of orthogonality: for distinct $\lambda_1 \neq \lambda_2$, consider $(B\vec{v}_1) \cdot \vec{v}_2$. Compute this two ways: (1) $= \lambda_1(\vec{v}_1 \cdot \vec{v}_2)$ and (2) $= \lambda_2(\vec{v}_1 \cdot \vec{v}_2)$ (using $B^T = B$). Since $\lambda_1 \neq \lambda_2$, we must have $\vec{v}_1 \cdot \vec{v}_2 = 0$.</p>
+  </div>
+
+  <div class="formula-block">
+    <h3>Spectral Decomposition (Spectral Theorem)</h3>
+    <div class="math-display">$$B = Q\Lambda Q^T$$</div>
+    <p>For any real symmetric matrix $B$: $Q$ is orthogonal (columns are unit eigenvectors of $B$), $\Lambda = \text{diag}(\lambda_1, \ldots, \lambda_n)$ with real eigenvalues. Since $Q^{-1} = Q^T$, this is a special case of diagonalization. Can also be written as a sum of rank-1 matrices:</p>
+    <div class="math-display">$$B = \sum_{j=1}^n \lambda_j \vec{q}_j \vec{q}_j^T$$</div>
+    <p>This outer-product expansion is the foundation of PCA and the SVD.</p>
+  </div>
+
+  <!-- POSITIVE DEFINITENESS -->
+  <div class="section-head"><h2>Positive Definiteness</h2></div>
+
+  <div class="formula-block">
+    <h3>Classification of Real Symmetric Matrices</h3>
+    <div class="math-display">Symbol | Name             | Eigenvalues        | Quadratic Form
+-------|------------------|--------------------|----------------
+B ≻ 0  | Positive Def.    | all λⱼ > 0         | ū^T B ū > 0
+B ⪰ 0  | Positive SemiDef | all λⱼ ≥ 0         | ū^T B ū ≥ 0
+B ≺ 0  | Negative Def.    | all λⱼ < 0         | ū^T B ū < 0
+B ⪯ 0  | Negative SemiDef | all λⱼ ≤ 0         | ū^T B ū ≤ 0
+       | Indefinite       | some + and some -  | (neither above)</div>
+    <p>The quadratic form $\vec{u}^T B \vec{u}$ is the energy test. This can be proven using the spectral decomposition: $\vec{u}^T B \vec{u} = \sum_j \lambda_j \alpha_j^2$ where $\alpha_j = \vec{q}_j^T \vec{u}$.</p>
+    <div class="note">IMPORTANT: For PSD, the sufficient (and necessary) condition is the energy condition $\vec{x}^T A \vec{x} \geq 0$. det(A) ≥ 0 alone is NOT sufficient (could have two negative eigenvalues).</div>
+  </div>
+
+  <div class="formula-block">
+    <h3>Covariance Matrix is PSD</h3>
+    <div class="math-display">$$C = \frac{1}{m-1}M^TM \succeq 0$$</div>
+    <p>Any matrix of the form $M^TM$ is symmetric positive semidefinite. It is positive definite (PD) if and only if the columns of $M$ are linearly independent (i.e. $M$ is full rank). This is because $\vec{u}^T(M^TM)\vec{u} = \|M\vec{u}\|^2 \geq 0$, and equals zero iff $M\vec{u} = \vec{0}$, iff $\vec{u}$ is in the null space of $M$.</p>
+  </div>
+
+  <div class="formula-block">
+    <h3>Rank-One Update Matrix</h3>
+    <div class="math-display">$$A_3 = I + \frac{1}{c}\vec{w}\vec{w}^T$$</div>
+    <p>The vector $\vec{w}$ is always an eigenvector with eigenvalue $\lambda = 1 + \|\vec{w}\|^2/c$. Any vector orthogonal to $\vec{w}$ is an eigenvector with eigenvalue $\lambda = 1$. This follows from: $A_3\vec{w} = \vec{w} + \frac{1}{c}\vec{w}(\vec{w}^T\vec{w}) = (1 + \|\vec{w}\|^2/c)\vec{w}$.</p>
+  </div>
+
+  <!-- MATRIX POWERS -->
+  <div class="section-head"><h2>Matrix Powers &amp; Stability</h2></div>
+
+  <div class="formula-block">
+    <h3>Matrix Powers via Diagonalization</h3>
+    <div class="math-display">$$A^k = V\Lambda^k V^{-1}$$</div>
+    <p>For diagonalizable $A = V\Lambda V^{-1}$: $A^2 = V\Lambda^2 V^{-1}$, etc. The eigenvalues are raised to the $k$th power; eigenvectors are unchanged. This implies a "square root" matrix $A^{1/2} = V\Lambda^{1/2}V^{-1}$ exists when all eigenvalues are non-negative.</p>
+  </div>
+
+  <!-- PRACTICE -->
+  <div class="section-head"><h2>Practice Problems</h2></div>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">W26 Test 1 · Q4</span>
+      <span class="q-text">For $A_4 = \begin{bmatrix}1+\epsilon & 2 \\ 0 & 1+\epsilon\end{bmatrix}$ with $0 < \epsilon < 1$, how do the eigenvalues change compared to $\epsilon = 0$?</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        $A_4$ is upper triangular. By the triangular matrix rule, eigenvalues = diagonal entries = $\lambda_1 = \lambda_2 = 1+\epsilon$.<br><br>
+        At $\epsilon = 0$: both equal 1. For $\epsilon > 0$: both change to $1+\epsilon$.<br><br>
+        <strong>Answer: Both $\lambda_1$ and $\lambda_2$ will change.</strong>
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">W26 Test 1 · Q5</span>
+      <span class="q-text">$A_5$ is $4\times 4$ with $\text{tr}(A_5) = 13$, $\det(A_5) = 42$, $\lambda_a = 2$, $\lambda_b = 3$. Find the other two eigenvalues.</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        Use trace: $\lambda_c + \lambda_d = \text{tr} - \lambda_a - \lambda_b = 13 - 2 - 3 = 8$<br>
+        Use determinant: $\lambda_c \cdot \lambda_d = \det / (\lambda_a \cdot \lambda_b) = 42 / (2 \times 3) = 7$<br><br>
+        Solve the system: $\lambda_c + \lambda_d = 8$, $\lambda_c \lambda_d = 7$. This is a quadratic: $t^2 - 8t + 7 = 0$, so $(t-1)(t-7) = 0$.<br><br>
+        <strong>$\lambda_c = 1$, $\lambda_d = 7$</strong>
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">W26 Test 1 · Q3</span>
+      <span class="q-text">$A_3 = I + \frac{1}{22}\vec{w}\vec{w}^T$ where $\vec{w} = [1,3,3,5]^T$. Find the eigenvector $\vec{v}$ for eigenvalue $\lambda = 3$.</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        For any matrix of the form $I + c\vec{w}\vec{w}^T$, the vector $\vec{w}$ itself is an eigenvector. Verify:<br>
+        $A_3\vec{w} = \vec{w} + \frac{1}{22}\vec{w}(\vec{w}^T\vec{w})$<br>
+        $\|\vec{w}\|^2 = 1 + 9 + 9 + 25 = 44$<br>
+        $A_3\vec{w} = \vec{w} + \frac{44}{22}\vec{w} = \vec{w} + 2\vec{w} = 3\vec{w}$ ✓<br><br>
+        <strong>$\vec{v} = \vec{w} = [1,3,3,5]^T$</strong>
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">W26 Test 1 · Q6</span>
+      <span class="q-text">$A_6 = P_6\begin{bmatrix}2&0&0\\0&1&0\\0&0&-1\end{bmatrix}P_6^T$, eigenvalues $36, 9, -2$. Describe the columns of $P_6$.</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        Since $A_6 = P_6 D_6 P_6^T$, the columns of $P_6$ are eigenvectors of $A_6$. The given $P_6 = \begin{bmatrix}-4&1&0\\1&2&-1\\1&2&1\end{bmatrix}$.<br><br>
+        Check: col1 · col2 $= (-4)(1)+(1)(2)+(1)(2) = -4+2+2 = 0$ ✓<br>
+        col1 · col3 $= (-4)(0)+(1)(-1)+(1)(1) = 0$ ✓<br>
+        col2 · col3 $= (1)(0)+(2)(-1)+(2)(1) = 0$ ✓<br><br>
+        $A_6$ is symmetric (given by the decomposition structure), so its eigenvectors must be orthogonal.<br><br>
+        <strong>$P_6$ has orthogonal columns</strong> (not orthonormal — the columns are not unit length).
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">2019 Test 2 · Q1</span>
+      <span class="q-text">$A$ is 2×2 symmetric, $\lambda_1 = 5$, $\lambda_2 = 10$, eigenvectors $\vec{x}_1 = [1/\sqrt{5},\, 2/\sqrt{5}]^T$, $\vec{x}_2 = [-2/\sqrt{5},\, 1/\sqrt{5}]^T$. Find $A$.</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        Use spectral decomposition: $A = \lambda_1\vec{x}_1\vec{x}_1^T + \lambda_2\vec{x}_2\vec{x}_2^T$<br><br>
+        $\vec{x}_1\vec{x}_1^T = \frac{1}{5}\begin{bmatrix}1&2\\2&4\end{bmatrix}$, so $5 \cdot \vec{x}_1\vec{x}_1^T = \begin{bmatrix}1&2\\2&4\end{bmatrix}$<br><br>
+        $\vec{x}_2\vec{x}_2^T = \frac{1}{5}\begin{bmatrix}4&-2\\-2&1\end{bmatrix}$, so $10 \cdot \vec{x}_2\vec{x}_2^T = \begin{bmatrix}8&-4\\-4&2\end{bmatrix}$<br><br>
+        $A = \begin{bmatrix}1&2\\2&4\end{bmatrix} + \begin{bmatrix}8&-4\\-4&2\end{bmatrix} = \boxed{\begin{bmatrix}9&-2\\-2&6\end{bmatrix}}$
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">2019 Test 2 · Q2</span>
+      <span class="q-text">$M = \begin{bmatrix}1+\epsilon & 1+\epsilon \\ 0 & 2\end{bmatrix}$. If $\epsilon$ changes from 0 to small positive, how many eigenvalues change?</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        $M$ is upper triangular → eigenvalues are diagonal entries: $\lambda_1 = 1+\epsilon$ and $\lambda_2 = 2$.<br><br>
+        At $\epsilon = 0$: $\lambda_1 = 1$, $\lambda_2 = 2$. For $\epsilon > 0$: $\lambda_1 = 1+\epsilon$ changes, $\lambda_2 = 2$ stays fixed.<br><br>
+        <strong>Exactly one eigenvalue changes, and both remain positive.</strong>
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">2025 Final · Q1</span>
+      <span class="q-text">$A_1 = \begin{bmatrix}1+\epsilon & 0 \\ 2 & 2+\epsilon\end{bmatrix}$. At $\epsilon = 0$: $\lambda_1=1$, $\lambda_2=2$. For small positive $\epsilon$, how do eigenvalues change?</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        $A_1$ is lower triangular → eigenvalues are diagonal entries: $\lambda_1 = 1+\epsilon$, $\lambda_2 = 2+\epsilon$.<br>
+        Both are functions of $\epsilon$, so both change for $\epsilon \neq 0$.<br><br>
+        <strong>Both $\lambda_1$ and $\lambda_2$ will change.</strong> (Answer: d)
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">2025 Final · Q2</span>
+      <span class="q-text">$A_2$ is symmetric, $A_2 = P_2\begin{bmatrix}3&0&0\\0&1&0\\0&0&-1\end{bmatrix}P_2^T$. What describes the columns of $P_2$?</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        $A_2$ is symmetric → eigenvectors for distinct eigenvalues are orthogonal (proven in class). The columns of $P_2$ are eigenvectors of $A_2$, which must be mutually orthogonal.<br><br>
+        They are NOT orthonormal (unit length) since the decomposition is $A_2 = P_2 D P_2^T$, not $A_2 = Q\Lambda Q^T$ with $Q^TQ = I$.<br><br>
+        <strong>Orthogonal columns.</strong> (Answer: c)
+      </div>
+    </div>
+  </details>
+
+  <details class="question">
+    <summary class="q-header">
+      <span class="q-tag">Conceptual</span>
+      <span class="q-text">State a sufficient condition for a symmetric 2×2 matrix $A$ to be positive semi-definite.</span>
+      <span class="q-icon">+</span>
+    </summary>
+    <div class="q-answer">
+      <div class="answer-label">Worked Answer</div>
+      <div class="answer-content">
+        The energy condition: if $\vec{x} \neq \vec{0}$ then $\vec{x}^T A \vec{x} \geq 0$.<br><br>
+        Common wrong answers: <em>det(A) ≥ 0</em> (not sufficient: could have eigenvalues $-2$ and $-3$, det $= 6 > 0$). <em>sum of diagonals ≥ 0</em> (not sufficient: could be 5 + (-3) = 2 but one eigenvalue is negative). The energy condition is both necessary and sufficient.
+      </div>
+    </div>
+  </details>
+
+</div>
+
+<footer>
+  <span>CISC 271 · Eigenvalues &amp; Eigenvectors</span>
+  <a href="index.html" style="color:var(--muted); text-decoration:none;">← Back to Home</a>
+</footer>
+</body>
+</html>

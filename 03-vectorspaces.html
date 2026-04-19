@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vector Spaces & Bases — CISC 271</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="topic.css">
+<style>:root { --page-color: #1a4a7a; }</style>
+</head>
+<body>
+<nav class="topnav"><a href="index.html" class="back">← HOME</a><span class="topnav-sep">|</span><span class="topnav-title">03 · Vector Spaces &amp; Bases</span><button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark/light mode">
+    <span class="icon" id="themeIcon">☀</span><span id="themeLabel">LIGHT</span>
+  </button>
+</nav>
+<div class="page-wrap">
+<div class="topic-header">
+<div class="topic-eyebrow">Classes 4 · 5 · Tests 1 &amp; 2</div>
+<h1>Vector Spaces<br>&amp; Bases</h1>
+<p class="intro">A vector space is a set of vectors closed under addition and scalar multiplication. The column space, null space, and row space of a matrix are the key subspaces we work with throughout the course.</p>
+</div>
+
+<div class="section-head"><h2>Vector Space Axioms</h2></div>
+<div class="formula-block">
+<h3>The 8 Axioms (summarized)</h3>
+<div class="math-display">Addition: associative, commutative, has identity (⃗0), has inverses (−⃗v)
+Scalar multiplication: distributes over addition and addition over vectors,
+                      compatible (a(b⃗v) = (ab)⃗v), has identity (1⃗v = ⃗v)</div>
+<p>Any set of objects satisfying these axioms is a vector space. In this course, we almost always use $\mathbb{R}^m$ (real column vectors with $m$ entries) as our vector space.</p>
+</div>
+
+<div class="section-head"><h2>Matrix Subspaces</h2></div>
+
+<div class="formula-block">
+<h3>Column Space $\mathcal{C}(A)$</h3>
+<div class="math-display">$$\mathcal{C}(A) = \{\vec{v} \in \mathbb{R}^m : \exists\, \vec{u} \in \mathbb{R}^n,\; A\vec{u} = \vec{v}\}$$</div>
+<p>The set of all vectors reachable by the map $A : \mathbb{R}^n \to \mathbb{R}^m$. Dimension = rank of $A$. Also called the image or range of $A$. The system $A\vec{x} = \vec{b}$ is consistent if and only if $\vec{b} \in \mathcal{C}(A)$.</p>
+</div>
+
+<div class="formula-block">
+<h3>Null Space $\mathcal{N}(A)$</h3>
+<div class="math-display">$$\mathcal{N}(A) = \{\vec{u} \in \mathbb{R}^n : A\vec{u} = \vec{0}\}$$</div>
+<p>The set of all vectors mapped to zero. Dimension = $n - \text{rank}(A)$ (nullity). Found by solving $A\vec{u} = \vec{0}$ using RREF: free variables give basis vectors for the null space.</p>
+</div>
+
+<div class="formula-block">
+<h3>Rank-Nullity Theorem</h3>
+<div class="math-display">$$\text{rank}(A) + \text{nullity}(A) = n \quad \text{(number of columns)}$$</div>
+<p>For any $A \in \mathbb{R}^{m \times n}$: rank + dim(null space) = $n$. This is one of the most fundamental results in linear algebra.</p>
+</div>
+
+<div class="section-head"><h2>Basis and Linear Independence</h2></div>
+
+<div class="formula-block">
+<h3>Linear Independence</h3>
+<div class="math-display">Vectors {⃗u₁, ⃗u₂, ..., ⃗uₙ} are linearly independent if and only if:
+    w₁⃗u₁ + w₂⃗u₂ + ··· + wₙ⃗uₙ = ⃗0  ⟹  w₁ = w₂ = ··· = wₙ = 0
+
+Equivalently: no vector in the set is a linear combination of the others.
+Equivalently: [⃗u₁ ⃗u₂ ··· ⃗uₙ] has trivial null space.</div>
+<p>A basis is a linearly independent spanning set. Any vector in the space has a <em>unique</em> representation as a linear combination of basis vectors.</p>
+</div>
+
+<div class="formula-block">
+<h3>Finding a Basis for the Column Space via RREF</h3>
+<div class="math-display">1. Row reduce A to RREF
+2. Identify the pivot columns in the RREF
+3. Take those SAME COLUMN INDICES from the original matrix A
+
+The pivot columns of the ORIGINAL A form a basis for C(A).
+(Not the RREF columns — those are unit vectors, not the original data.)</div>
+<p>Example: if RREF has pivots in columns 1 and 3, take columns 1 and 3 of the original $A$.</p>
+</div>
+
+<div class="section-head"><h2>Orthogonality</h2></div>
+
+<div class="formula-block">
+<h3>Orthogonal Vectors and Subspaces</h3>
+<div class="math-display">$$\vec{u} \perp \vec{v} \iff \vec{u} \cdot \vec{v} = \vec{u}^T\vec{v} = 0$$
+
+Two subspaces S₁ and S₂ are orthogonal if every ⃗u ∈ S₁ and ⃗v ∈ S₂ satisfies ⃗u ⊥ ⃗v.</div>
+<p>Fundamental orthogonality: the null space $\mathcal{N}(A)$ is orthogonal to the row space of $A$. The left null space of $A$ is orthogonal to the column space of $A$.</p>
+</div>
+
+<div class="formula-block">
+<h3>Orthonormal Basis &amp; Orthogonal Matrix</h3>
+<div class="math-display">Orthonormal basis {⃗q₁, ⃗q₂, ..., ⃗qₙ}:
+  ‖⃗qⱼ‖ = 1  (unit length)
+  ⃗qᵢᵀ⃗qⱼ = 0  (mutually orthogonal, i ≠ j)
+
+Assembled into matrix Q = [⃗q₁ ⃗q₂ ... ⃗qₙ]:
+  QᵀQ = I  and  QQᵀ = I  →  Q⁻¹ = Qᵀ</div>
+<p>An orthogonal matrix $Q$ preserves lengths and angles: $\|Q\vec{v}\| = \|\vec{v}\|$. MATLAB: <code>orth(A)</code> returns orthonormal basis for column space.</p>
+</div>
+
+<div class="section-head"><h2>Practice Problems</h2></div>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 1 · Q2</span>
+<span class="q-text">For $A = \begin{bmatrix}1&1&1\\1&2&3\\3&1&-1\end{bmatrix}$, find columns forming a basis for the column space.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Check if col3 is a linear combination of col1 and col2: solve $\begin{bmatrix}1\\1\\3\end{bmatrix}a + \begin{bmatrix}1\\2\\1\end{bmatrix}b = \begin{bmatrix}1\\3\\-1\end{bmatrix}$.<br><br>
+From row 1: $a + b = 1$. From row 2: $a + 2b = 3 \Rightarrow b = 2, a = -1$. Check row 3: $3(-1) + 1(2) = -1$ ✓.<br><br>
+So col3 = $-$col1 $+ 2\cdot$col2 → col3 is linearly dependent. Rank = 2.<br><br>
+<strong>Any two columns form a basis for the column space.</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">2019 Test 1 · Q6</span>
+<span class="q-text">$A = \begin{bmatrix}1&2&3\\-1&1&0\\2&1&3\end{bmatrix}$ has a column space of dimension 2. Find a vector NOT in the column space.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Test $\vec{b} = [-1,1,1]^T$: check if $A\vec{x} = \vec{b}$ is consistent. Augment $[A|\vec{b}]$ and row reduce:<br>
+$\begin{bmatrix}1&2&3&|-1\\-1&1&0&|1\\2&1&3&|1\end{bmatrix}$<br>
+$R_2 \leftarrow R_2 + R_1$: $\begin{bmatrix}1&2&3&|-1\\0&3&3&|0\\0&-3&-3&|3\end{bmatrix}$<br>
+$R_3 \leftarrow R_3 + R_2$: $\begin{bmatrix}1&2&3&|-1\\0&3&3&|0\\0&0&0&|3\end{bmatrix}$<br><br>
+Last row gives $0 = 3$ — inconsistent. <strong>$[-1,1,1]^T$ is NOT in the column space.</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">Conceptual</span>
+<span class="q-text">A matrix $A \in \mathbb{R}^{4\times 6}$ has rank 3. What are the dimensions of its column space and null space?</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Column space dimension = rank = <strong>3</strong>.<br>
+Null space dimension = $n - \text{rank} = 6 - 3 = $ <strong>3</strong>.<br><br>
+Verify rank-nullity: $3 + 3 = 6 = n$ ✓.
+</div>
+</div>
+</details>
+
+</div>
+<footer><span>CISC 271 · Vector Spaces &amp; Bases</span><a href="index.html" style="color:var(--muted);text-decoration:none;">← Back to Home</a></footer>
+</body></html>

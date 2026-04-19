@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reference Sheet — CISC 271</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="topic.css">
+<style>
+:root { --page-color: #2c2820; }
+.ref-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 700px) { .ref-grid { grid-template-columns: 1fr; } }
+.ref-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px 20px;
+}
+.ref-card h3 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--page-color);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.ref-card .eq {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink);
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+.ref-card p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<nav class="topnav"><a href="index.html" class="back">← HOME</a><span class="topnav-sep">|</span><span class="topnav-title">Reference Sheet</span><button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark/light mode">
+    <span class="icon" id="themeIcon">☀</span><span id="themeLabel">LIGHT</span>
+  </button>
+</nav>
+<div class="page-wrap">
+
+<div class="topic-header">
+<div class="topic-eyebrow">Course Summary · Class 34</div>
+<h1>Complete<br>Reference Sheet</h1>
+<p class="intro">All key formulas and facts from the course in one place. From Professor Ellis's course summary (Class 34). Use this for last-minute review.</p>
+</div>
+
+<div class="section-head"><h2>Eigenvalues &amp; Diagonalization</h2></div>
+<div class="ref-grid">
+<div class="ref-card">
+<h3>Eigenvalue equation</h3>
+<div class="eq">$A\vec{v} = \lambda\vec{v}$, $\vec{v} \neq \vec{0}$
+$(A - \lambda I)\vec{v} = \vec{0}$
+$\det(A - \lambda I) = 0$</div>
+</div>
+<div class="ref-card">
+<h3>Trace &amp; determinant</h3>
+<div class="eq">$\text{tr}(A) = \sum a_{ii} = \sum \lambda_j$
+$\det(A) = \prod \lambda_j$
+Triangular: $\lambda_j = a_{jj}$</div>
+</div>
+<div class="ref-card">
+<h3>Diagonalization</h3>
+<div class="eq">$A = V\Lambda V^{-1}$
+$V$ = eigenvector matrix (columns)
+$\Lambda$ = diagonal eigenvalue matrix</div>
+</div>
+<div class="ref-card">
+<h3>Spectral decomposition</h3>
+<div class="eq">Symmetric $B = Q\Lambda Q^T$
+$Q$ orthogonal ($Q^T = Q^{-1}$)
+$B = \sum_j \lambda_j \vec{q}_j\vec{q}_j^T$</div>
+</div>
+<div class="ref-card">
+<h3>Positive definiteness</h3>
+<div class="eq">$B \succ 0$: all $\lambda_j > 0$, $\vec{u}^TB\vec{u} > 0$
+$B \succeq 0$: all $\lambda_j \geq 0$, $\vec{u}^TB\vec{u} \geq 0$
+$M^TM \succeq 0$ always</div>
+</div>
+<div class="ref-card">
+<h3>Eigenfacts</h3>
+<div class="eq">$A^T$: same eigenvalues as $A$
+$A^{-1}$: eigenvalues $1/\lambda_j$
+$A + cI$: eigenvalues $\lambda_j + c$</div>
+</div>
+</div>
+
+<div class="section-head"><h2>Graphs &amp; Laplacian</h2></div>
+<div class="ref-grid">
+<div class="ref-card">
+<h3>Laplacian</h3>
+<div class="eq">$L = D - A$
+$L_{ii} = d_i$ (degree)
+$L_{ij} = -1$ if edge $(i,j)$, else $0$</div>
+</div>
+<div class="ref-card">
+<h3>Laplacian properties</h3>
+<div class="eq">$L \succeq 0$ (always PSD)
+$L\vec{1} = \vec{0}$ → $\lambda_1 = 0$ always
+dim(null($L$)) = # components</div>
+<p>Fiedler vector: eigenvector of $\lambda_2$. Sign of entries → binary clustering.</p>
+</div>
+</div>
+
+<div class="section-head"><h2>Projection &amp; Regression</h2></div>
+<div class="ref-grid">
+<div class="ref-card">
+<h3>Normal equation</h3>
+<div class="eq">$A^TA\vec{w} = A^T\vec{c}$
+$\vec{w} = (A^TA)^{-1}A^T\vec{c}$
+MATLAB: $\vec{w} = A \backslash \vec{c}$</div>
+</div>
+<div class="ref-card">
+<h3>Projection &amp; error</h3>
+<div class="eq">$P = A(A^TA)^{-1}A^T$
+$\vec{p} = A\vec{w} = P\vec{c}$
+$\vec{e} = \vec{c} - \vec{p}$, $A^T\vec{e} = \vec{0}$</div>
+<p>MATLAB: <code>p = A*(A\c)</code></p>
+</div>
+<div class="ref-card">
+<h3>Hooke's Law (no intercept)</h3>
+<div class="eq">$c_i \approx k a_i$
+$k = \frac{\vec{a}^T\vec{c}}{\vec{a}^T\vec{a}} = \frac{\sum a_ic_i}{\sum a_i^2}$</div>
+</div>
+<div class="ref-card">
+<h3>Standardization</h3>
+<div class="eq">Mean: $\bar{a} = \frac{1}{m}\sum a_i$
+Zero-mean: $\vec{m} = \vec{a} - \bar{a}\vec{1}$
+Std: $\sigma = \|\vec{m}\|/\sqrt{m-1}$
+Z-score: $z = \vec{m}/\sigma$</div>
+</div>
+<div class="ref-card">
+<h3>RMS error</h3>
+<div class="eq">$\text{RMS}(\vec{e}) = \|\vec{e}\|/\sqrt{m}$
+K-fold CV: $\text{RMS}(\vec{t}) > \text{RMS}(\vec{v})$
+always (test > validation)</div>
+</div>
+</div>
+
+<div class="section-head"><h2>SVD</h2></div>
+<div class="ref-grid">
+<div class="ref-card">
+<h3>SVD factorization</h3>
+<div class="eq">$A = U\Sigma V^T$, $A \in \mathbb{R}^{m\times n}$
+$U \in \mathbb{R}^{m\times m}$: orthogonal
+$\Sigma$: "diagonal", $\sigma_1 \geq \sigma_2 \geq \cdots$
+$V \in \mathbb{R}^{n\times n}$: orthogonal</div>
+</div>
+<div class="ref-card">
+<h3>Computing via eigenvalues</h3>
+<div class="eq">$\sigma_j = \sqrt{\lambda_j(A^TA)}$
+Nonzero $\lambda$'s of $A^TA$ = $AA^T$
+$AA^T$ has extra zero eigenvalues</div>
+</div>
+<div class="ref-card">
+<h3>Matrix spaces</h3>
+<div class="eq">Col($A$):  first $r$ cols of $U$
+Null($A$): last $n-r$ cols of $V$
+Row($A$):  first $r$ cols of $V$
+rank($A$) = # nonzero $\sigma_j$</div>
+</div>
+<div class="ref-card">
+<h3>Eckart-Young</h3>
+<div class="eq">$A = \sum_{j=1}^r \sigma_j\vec{u}_j\vec{v}_j^T$
+Best rank-$p$ approx: first $p$ terms
+Explained variance: $\sum_{j=1}^p\sigma_j^2 / \sum_j\sigma_j^2$</div>
+</div>
+</div>
+
+<div class="section-head"><h2>PCA</h2></div>
+<div class="ref-grid">
+<div class="ref-card">
+<h3>Zero-mean &amp; covariance</h3>
+<div class="eq">$M = A - \vec{1}\bar{A}$ (subtract col means)
+$B = M^TM/(m-1)$ (covariance)
+$S = M^TM$ (scatter)</div>
+</div>
+<div class="ref-card">
+<h3>PCA via SVD</h3>
+<div class="eq">$M = U\Sigma V^T$
+Loading vectors = cols of $V$
+$\lambda_j = \sigma_j^2/(m-1)$
+Score $j$: $\vec{z}_j = \sigma_j\vec{u}_j$</div>
+</div>
+<div class="ref-card">
+<h3>Explained variance</h3>
+<div class="eq">$q_p = \frac{\sum_{j=1}^p \sigma_j^2}{\sum_{j=1}^n \sigma_j^2}$
+Find smallest $p$ with $q_p \geq \theta$</div>
+</div>
+<div class="ref-card">
+<h3>Dimensionality reduction</h3>
+<div class="eq">Score matrix: $Z_p = [z_1 \cdots z_p]$
+$Z_p = U_p\Sigma_p = MV_p$
+Reduces $n$ variables to $p &lt; n$</div>
+</div>
+</div>
+
+<div class="section-head"><h2>Classification &amp; Clustering</h2></div>
+<div class="ref-grid">
+<div class="ref-card">
+<h3>Hyperplane from centroids</h3>
+<div class="eq">$\vec{m} = \vec{g}_1 - \vec{g}_2$
+$\vec{h} = (\vec{g}_1+\vec{g}_2)/2$
+$b = -\vec{h}^T\vec{m}$
+Unit: $\vec{n} = \vec{m}/\|\vec{m}\|$, $c = b/\|\vec{m}\|$</div>
+</div>
+<div class="ref-card">
+<h3>Signed distance &amp; logistic</h3>
+<div class="eq">$d = \vec{n}^T\vec{a} + c$ (signed distance)
+$p(\vec{a}) = \frac{1}{1+e^{-d}}$ (probability)
+Odds: $s = p/(1-p)$</div>
+</div>
+<div class="ref-card">
+<h3>Confusion matrix</h3>
+<div class="eq">         | Class +1 | Class -1
+Label +1 |    TP    |    FN   | P
+Label -1 |    FP    |    TN   | N
+
+TPR = TP/P,  TNR = TN/N
+FPR = FP/N,  FNR = FN/P</div>
+</div>
+<div class="ref-card">
+<h3>ROC &amp; AUC</h3>
+<div class="eq">ROC point: $[FPR, TPR]^T$ per $\theta$
+AUC = area under ROC curve
+Perfect: (0,1), Random: diagonal</div>
+</div>
+</div>
+
+<div class="section-head"><h2>Artificial Neuron</h2></div>
+<div class="ref-grid">
+<div class="ref-card">
+<h3>Feed-forward</h3>
+<div class="eq">Augmented: $\vec{x}_i = [\vec{a}_i \;\; 1]$
+Linear: $u_i = \vec{x}_i\vec{w}$
+Activation: $z_i = 1/(1+e^{-u_i})$
+Residual: $r_i = y_i - z_i$</div>
+</div>
+<div class="ref-card">
+<h3>Backpropagation</h3>
+<div class="eq">$\psi_i = z_i(1-z_i) = \phi'(u_i)$
+$b_i = r_i\psi_i$ (backprop factor)
+$\vec{d}_i = b_i\vec{x}_i^T$ (descent vec)
+$\vec{d} = \sum_i \vec{d}_i$</div>
+</div>
+<div class="ref-card">
+<h3>Weight update</h3>
+<div class="eq">$\vec{w}_{k+1} = \vec{w}_k + \eta\vec{d}_k$
+$\eta > 0$: learning rate
+$f = \frac{1}{2}\vec{r}^T\vec{r}$: objective</div>
+</div>
+<div class="ref-card">
+<h3>Kernel &amp; Gram</h3>
+<div class="eq">Linear:    $\kappa(u,v) = uv^T$
+Quadratic: $\kappa(u,v) = (uv^T)^2$
+Gaussian:  $\kappa(u,v) = e^{-\gamma\|u-v\|^2}$
+$K_{ij} = \kappa(\vec{a}_i,\vec{a}_j)$, $K \succeq 0$</div>
+</div>
+</div>
+
+</div>
+<footer><span>CISC 271 · Complete Reference Sheet</span><a href="index.html" style="color:var(--muted);text-decoration:none;">← Back to Home</a></footer>
+</body></html>

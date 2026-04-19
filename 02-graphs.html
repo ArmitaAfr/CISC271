@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphs & Laplacian — CISC 271</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="topic.css">
+<style>:root { --page-color: #4a1a7a; }</style>
+</head>
+<body>
+<nav class="topnav"><a href="index.html" class="back">← HOME</a><span class="topnav-sep">|</span><span class="topnav-title">02 · Graphs &amp; Laplacian</span><button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark/light mode">
+    <span class="icon" id="themeIcon">☀</span><span id="themeLabel">LIGHT</span>
+  </button>
+</nav>
+<div class="page-wrap">
+<div class="topic-header">
+<div class="topic-eyebrow">Class 3 · Test 1 Q1</div>
+<h1>Graphs &amp;<br>Laplacian Matrix</h1>
+<p class="intro">A graph $G(V,E)$ has a vertex set $V$ and edge set $E$. Its matrix representations — adjacency $A$, degree $D$, and Laplacian $L = D - A$ — encode structure. The eigenvalues of $L$ reveal connectivity and clustering.</p>
+</div>
+
+<div class="section-head"><h2>Graph Definitions</h2></div>
+
+<div class="formula-block">
+<h3>Graph Structure</h3>
+<div class="math-display">G(V, E): vertices V = {v₁, v₂, ..., vₙ}, edges E = {(vᵢ, vⱼ)}
+
+Undirected:  if (vᵢ,vⱼ) ∈ E then (vⱼ,vᵢ) ∈ E
+No loops:    (vⱼ,vⱼ) ∉ E for any j
+Degree dᵢ:  number of edges incident to vertex vᵢ</div>
+<p>We use undirected graphs with no loops. The degree $d_i$ of vertex $v_i$ is the number of edges connected to it.</p>
+</div>
+
+<div class="formula-block">
+<h3>Adjacency Matrix $A(G)$</h3>
+<div class="math-display">$$a_{ij} = \begin{cases} 1 & \text{if } (v_i, v_j) \in E \\ 0 & \text{otherwise} \end{cases}$$</div>
+<p>Properties: $A$ is real, symmetric ($a_{ij} = a_{ji}$), has zero diagonal ($a_{jj} = 0$), and real eigenvalues (symmetric). The row sum $[A]\vec{1}$ gives the degree vector.</p>
+</div>
+
+<div class="formula-block">
+<h3>Degree Matrix $D(G)$</h3>
+<div class="math-display">$$D(G) \stackrel{\text{def}}{=} \text{diag}([A]\vec{1}) = \text{diag}(d_1, d_2, \ldots, d_n)$$</div>
+<p>$D$ is diagonal. Each entry $d_i$ is the degree of vertex $v_i$ — the sum of row $i$ of the adjacency matrix.</p>
+</div>
+
+<div class="formula-block">
+<h3>Laplacian Matrix $L(G)$</h3>
+<div class="math-display">$$L = D - A$$</div>
+<p>Reading entries of $L$ directly:</p>
+<div class="math-display">$L_{ii}$  = degree of vertex $i$   (positive, on diagonal)
+$L_{ij}$  = −1 if edge (i,j) exists (off-diagonal)
+$L_{ij}$  = 0  if no edge (i,j)      (off-diagonal)</div>
+<p>So to draw a graph from $L$: diagonal gives degrees, off-diagonal $-1$ entries indicate edges.</p>
+</div>
+
+<div class="section-head"><h2>Properties of the Laplacian</h2></div>
+
+<div class="formula-block">
+<h3>Key Properties</h3>
+<div class="math-display">1. L is real and symmetric
+2. L is diagonally dominant
+3. L is positive semidefinite:  L ⪰ 0  (all eigenvalues ≥ 0)
+4. Row sums = 0:  L⃗1 = ⃗0  and  ⃗1ᵀL = ⃗0ᵀ
+5. Therefore ⃗1 is an eigenvector of λ₁ = 0
+6. tr(L) = 2 × (number of edges in G)</div>
+<p>Property 4 is the most important: every row of $L$ sums to zero, because diagonal = sum of off-diagonal magnitudes. This guarantees $\lambda_1 = 0$ always.</p>
+</div>
+
+<div class="formula-block">
+<h3>Components and Zero Eigenvalues</h3>
+<div class="math-display">dim(null(L)) = number of connected components of G</div>
+<p>A connected component is a maximal subgraph where every pair of vertices is connected by a path. If $G$ has $k$ components, then $L$ has exactly $k$ zero eigenvalues. For a connected graph: exactly one zero eigenvalue.</p>
+</div>
+
+<div class="section-head"><h2>Fiedler Vector &amp; Spectral Clustering</h2></div>
+
+<div class="formula-block">
+<h3>The Fiedler Vector</h3>
+<div class="math-display">Fiedler vector: eigenvector of the second-smallest eigenvalue λ₂ of L
+
+Algorithm for binary clustering:
+  1. Compute L(G) = D - A
+  2. Find eigenvector ⃗v₂ for eigenvalue λ₂ (second smallest)
+  3. Assign vertex vᵢ to cluster +1 if (⃗v₂)ᵢ ≥ 0
+  4. Assign vertex vᵢ to cluster −1 if (⃗v₂)ᵢ < 0</div>
+<p>Named after Miroslav Fiedler (1989), who called this "algebraic connectivity". The sign pattern of the Fiedler vector separates vertices into two clusters based on graph structure — even for nearly-disconnected graphs.</p>
+</div>
+
+<div class="section-head"><h2>Spectral Clustering (Class 32)</h2></div>
+
+<div class="formula-block">
+<h3>ε-Neighborhood Graph from Data</h3>
+<div class="math-display">Given data matrix A, compute pairwise distance matrix C:
+  cᵢⱼ = ‖aᵢ − aⱼ‖  (Euclidean distance)
+
+ε-neighborhood adjacency:
+  aᵢⱼ = 1  if 0 < cᵢⱼ ≤ ε
+  aᵢⱼ = 0  otherwise
+
+Then compute L = D − A as usual.</div>
+<p>This converts a data matrix into a graph. The threshold $\varepsilon$ controls how far apart two observations can be and still be considered "connected". Then spectral clustering on the Laplacian finds natural clusters.</p>
+</div>
+
+<div class="formula-block">
+<h3>Spectral Clustering Algorithm (k clusters)</h3>
+<div class="math-display">1. Compute Laplacian L = D − A
+2. Find spectral decomposition L = QΛQᵀ, eigenvalues sorted:
+   λ₁ ≥ λ₂ ≥ ··· ≥ λₙ₋₁ ≥ λₙ = 0
+3. Gather the LAST k eigenvectors into matrix E ∈ ℝⁿˣᵏ
+4. Apply k-means clustering to the rows of E
+5. Assign the resulting cluster labels back to original observations</div>
+<p><strong>Key difference from PCA:</strong> PCA uses the first (largest) $k$ eigenvectors. Spectral clustering uses the last (smallest) $k$ eigenvectors. This is because the Laplacian's smallest eigenvalues correspond to the least-connected structure — the natural clusters.</p>
+</div>
+
+<div class="formula-block">
+<h3>Why the Laplacian is PSD — Proof</h3>
+<div class="math-display">For any ⃗u ∈ ℝᵐ:
+⃗uᵀL⃗u = ⃗uᵀD⃗u − ⃗uᵀW⃗u
+       = (1/2) Σᵢ Σⱼ wᵢⱼ(uᵢ − uⱼ)²  ≥ 0</div>
+<p>Since $w_{ij} \geq 0$ (non-negative weights) and $(u_i - u_j)^2 \geq 0$ always, the quadratic form is always non-negative. Therefore $L \succeq 0$.</p>
+</div>
+
+<div class="section-head"><h2>Practice Problems</h2></div>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 1 · Q1</span>
+<span class="q-text">Draw the graph for the Laplacian $L = \begin{bmatrix}2&-1&-1&0&0&0\\-1&3&-1&-1&0&0\\-1&-1&2&0&0&0\\0&-1&0&3&-1&-1\\0&0&0&-1&2&-1\\0&0&0&-1&-1&2\end{bmatrix}$</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Read degrees from diagonal: $d_1=2, d_2=3, d_3=2, d_4=3, d_5=2, d_6=2$<br><br>
+Read edges from off-diagonal $-1$ entries: $(1,2), (1,3), (2,3), (2,4), (4,5), (4,6), (5,6)$<br><br>
+<strong>Graph structure:</strong> Vertices 1, 2, 3 form a triangle. Vertex 2 bridges to vertex 4. Vertices 4, 5, 6 form a triangle. This is a "dumbbell" — two triangles connected by a bridge at vertex 2–4.<br><br>
+Verify: $d_2 = 3$ ✓ (connected to 1, 3, 4). $d_4 = 3$ ✓ (connected to 2, 5, 6).
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">Conceptual</span>
+<span class="q-text">A graph has Laplacian with eigenvalues $\{0, 0, 0.44, 2, 3, 3, 4.56\}$. How many connected components does the graph have?</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+The number of zero eigenvalues = number of connected components. There are 2 zeros, so <strong>the graph has 2 connected components.</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">Conceptual</span>
+<span class="q-text">For the adjacency matrix $A_5$ of a bipartite graph, what is the structure of $A_5$ when vertices are ordered by partition?</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+A bipartite graph partitions $V$ into sets $V_L$ and $V_R$ where all edges go between $V_L$ and $V_R$, never within. When vertices are ordered with $V_L$ first:
+$$A_5 = \begin{bmatrix}0 & A_{5S} \\ A_{5S}^T & 0\end{bmatrix}$$
+The diagonal blocks are zero (no edges within each partition) and the off-diagonal blocks contain the actual edges.
+</div>
+</div>
+</details>
+
+</div>
+<footer><span>CISC 271 · Graphs &amp; Laplacian Matrix</span><a href="index.html" style="color:var(--muted);text-decoration:none;">← Back to Home</a></footer>
+</body></html>

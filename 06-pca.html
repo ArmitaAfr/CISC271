@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCA — CISC 271</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="topic.css">
+<style>:root { --page-color: #8b5e00; }</style>
+</head>
+<body>
+<nav class="topnav"><a href="index.html" class="back">← HOME</a><span class="topnav-sep">|</span><span class="topnav-title">06 · PCA &amp; Dimensionality Reduction</span><button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark/light mode">
+    <span class="icon" id="themeIcon">☀</span><span id="themeLabel">LIGHT</span>
+  </button>
+</nav>
+<div class="page-wrap">
+<div class="topic-header">
+<div class="topic-eyebrow">Classes 17 · 19 · Test 3 · Final Q9–Q10</div>
+<h1>Principal Components<br>Analysis</h1>
+<p class="intro">PCA finds the orthogonal directions of greatest variance in a dataset. By projecting onto the first few principal components, we reduce dimensionality while preserving most information. It is exactly the SVD of the zero-mean data matrix.</p>
+</div>
+
+<div class="section-head"><h2>Step 1: Zero-Mean Data</h2></div>
+
+<div class="formula-block">
+<h3>Computing the Zero-Mean Matrix $M$</h3>
+<div class="math-display">$$\bar{A} \stackrel{\text{def}}{=} \frac{1}{m}\vec{1}^T A \qquad M \stackrel{\text{def}}{=} A - \vec{1}\bar{A}$$</div>
+<p>Subtract the column mean from each column. $\bar{A}$ is a row vector of column means. In MATLAB: <code>M = A - mean(A)</code>. This centers each variable (column) at zero.</p>
+<div class="note">CRITICAL: PCA is performed on M (zero-mean data), not on A. Using A directly gives wrong results.</div>
+</div>
+
+<div class="section-head"><h2>Step 2: Covariance and Scatter Matrices</h2></div>
+
+<div class="formula-block">
+<h3>Sample Covariance Matrix</h3>
+<div class="math-display">$$B = \frac{M^TM}{m-1} \in \mathbb{R}^{n \times n}$$</div>
+<p>$B$ is symmetric positive semidefinite. It is PD if $M$ is full rank. Its eigenvalues are the variances of the data along the principal directions.</p>
+</div>
+
+<div class="formula-block">
+<h3>Scatter Matrix</h3>
+<div class="math-display">$$S = M^TM = (m-1)B$$</div>
+<p>The scatter matrix is just $(m-1)$ times the covariance matrix. The eigenvectors (loading vectors) are the same. The scatter matrix has the same PCA structure but is simpler to work with computationally.</p>
+</div>
+
+<div class="section-head"><h2>Step 3: PCA via SVD</h2></div>
+
+<div class="formula-block">
+<h3>Connecting SVD to PCA</h3>
+<div class="math-display">SVD of M:  M = UΣVᵀ
+
+Eigendecomposition of scatter:
+  S = MᵀM = VΣᵀΣVᵀ = VΣ²Vᵀ
+
+→ Columns of V = loading vectors (eigenvectors of S and B)
+→ Eigenvalues of B:  λⱼ = σⱼ²/(m−1)
+→ jth score vector:  ⃗zⱼ = M⃗vⱼ = σⱼ⃗uⱼ</div>
+<p>The columns of $V$ from the SVD of $M$ are the PCA loading vectors (principal components). The columns of $U$, scaled by $\sigma_j$, give the score vectors.</p>
+</div>
+
+<div class="formula-block">
+<h3>PCA Score Vectors</h3>
+<div class="math-display">$$\vec{z}_j = M\vec{v}_j = \sigma_j\vec{u}_j$$</div>
+<p>The $j$-th score vector projects the zero-mean data onto the $j$-th loading vector. $\vec{z}_1$ captures the most variance, $\vec{z}_2$ the second most, etc. To find the first score: multiply the first left singular vector of $M$ by $\sigma_1$.</p>
+</div>
+
+<div class="section-head"><h2>Step 4: Explained Variance</h2></div>
+
+<div class="formula-block">
+<h3>Explained Variance Formula</h3>
+<div class="math-display">$$q_p = \frac{\sum_{j=1}^p \lambda_j}{\sum_{j=1}^n \lambda_j} = \frac{\sum_{j=1}^p \sigma_j^2}{\sum_{j=1}^n \sigma_j^2}$$</div>
+<p>The proportion of total variance explained by the first $p$ components. Find the smallest $p$ such that $q_p \geq \theta$ (e.g. 85% or 95%). The $\sigma_j^2$ values (not $\sigma_j$) are used — this is a common mistake.</p>
+</div>
+
+<div class="formula-block">
+<h3>Scree Plot</h3>
+<div class="math-display">Scree plot: plot σⱼ or λⱼ vs. index j
+
+Look for an "elbow" — where the curve flattens.
+The number of components before the elbow is a good choice for p.</div>
+<p>The scree plot is a visual tool for choosing the number of principal components. The cumulative explained variance plot ($q_p$ vs. $p$) directly shows you when you've exceeded a threshold $\theta$.</p>
+</div>
+
+<div class="section-head"><h2>Dimensionality Reduction</h2></div>
+
+<div class="formula-block">
+<h3>Three Equivalent Methods</h3>
+<div class="math-display">1. Compute first p PCA score vectors Zₚ = [⃗z₁ ··· ⃗zₚ]
+
+2. Compute first p eigenvectors Vₚ of scatter S,
+   then Zₚ = MVₚ
+
+3. Compute SVD of M = UΣVᵀ,
+   use first p left singular vectors Uₚ and Σₚ</div>
+<p>All three methods give the same result. The data $A$ (in $n$ dimensions) is reduced to $Z_p$ (in $p$ dimensions) where $p \ll n$.</p>
+</div>
+
+<div class="section-head"><h2>Practice Problems</h2></div>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 2 · Q1</span>
+<span class="q-text">Find standardized values $Z_1$ for $A_1 = \begin{bmatrix}4&14\\2&4\\4&6\\8&6\\12&10\end{bmatrix}$.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Column 1: mean $= (4+2+4+8+12)/5 = 6$. Zero-mean: $[-2,-4,-2,2,6]$. Variance $= (4+16+4+4+36)/4 = 64/4 = 16$. Std $= 4$.<br>
+Standardized col 1: $[-0.5, -1.0, -0.5, 0.5, 1.5]$<br><br>
+Column 2: mean $= (14+4+6+6+10)/5 = 8$. Zero-mean: $[6,-4,-2,-2,2]$. Variance $= (36+16+4+4+4)/4 = 64/4 = 16$. Std $= 4$.<br>
+Standardized col 2: $[1.5, -1.0, -0.5, -0.5, 0.5]$<br><br>
+$Z_1 = \begin{bmatrix}-0.5&1.5\\-1.0&-1.0\\-0.5&-0.5\\0.5&-0.5\\1.5&0.5\end{bmatrix}$
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 3 · Q4</span>
+<span class="q-text">$\sigma_1 \approx 5.196$, $U_4$ first col $= [0.136,0.136,-0.816,0.544]^T$. Find first PCA score $\vec{z}_1$.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$\vec{z}_1 = \sigma_1\vec{u}_1 = 5.196 \times [0.136, 0.136, -0.816, 0.544]^T$<br><br>
+$\approx [0.707, 0.707, -4.243, 2.828]^T$
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">2025 Final · Q9</span>
+<span class="q-text">$M_9$ has SVD with $\sigma_1=4$, $\sigma_2=2$. $U_9$ first col $\approx [0.00, 0.71, 0.00, -0.71]^T$. Find first PCA score.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$\vec{z}_1 = \sigma_1\vec{u}_1 = 4 \times [0.00, 0.71, 0.00, -0.71]^T \approx [0.00, 2.83, 0.00, -2.83]^T$<br><br>
+<strong>Answer: (d)</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">2025 Final · Q10</span>
+<span class="q-text">$\sigma_1 \approx 31.85$, $\sigma_2 \approx 11.02$, $\sigma_3 \approx 2.80$. For $\theta = 85\%$ explained variance, what is the effective dimension?</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$\lambda_1 = 31.85^2 \approx 1014.4$, $\lambda_2 = 11.02^2 \approx 121.4$, $\lambda_3 = 2.80^2 \approx 7.8$. Total $\approx 1143.6$.<br><br>
+$p=1$: $1014.4/1143.6 \approx 88.7\% \geq 85\%$ ✓<br><br>
+<strong>Effective dimension = 1</strong> (Answer: a)
+</div>
+</div>
+</details>
+
+</div>
+<footer><span>CISC 271 · PCA &amp; Dimensionality Reduction</span><a href="index.html" style="color:var(--muted);text-decoration:none;">← Back to Home</a></footer>
+</body></html>

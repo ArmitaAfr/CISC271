@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVD — CISC 271</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="topic.css">
+<style>:root { --page-color: #0a5c5c; }</style>
+</head>
+<body>
+<nav class="topnav"><a href="index.html" class="back">← HOME</a><span class="topnav-sep">|</span><span class="topnav-title">05 · Singular Value Decomposition</span><button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark/light mode">
+    <span class="icon" id="themeIcon">☀</span><span id="themeLabel">LIGHT</span>
+  </button>
+</nav>
+<div class="page-wrap">
+<div class="topic-header">
+<div class="topic-eyebrow">Classes 14 · 16 · Test 3 · Final Q6–Q8</div>
+<h1>Singular Value<br>Decomposition</h1>
+<p class="intro">The SVD works for any real matrix — square or rectangular, full rank or singular, diagonalizable or not. It is the generalization of eigendecomposition and the foundation of PCA, data compression, and numerical linear algebra.</p>
+</div>
+
+<div class="section-head"><h2>Derivation: From Eigenvalues to Singular Values</h2></div>
+
+<div class="formula-block">
+<h3>Transpose Products</h3>
+<div class="math-display">For A ∈ ℝ^{m×n}:
+  AᵀA ∈ ℝ^{n×n}  is symmetric positive semidefinite
+  AAᵀ ∈ ℝ^{m×m}  is symmetric positive semidefinite
+
+  AᵀA = VΛᵥVᵀ  →  columns of V are eigenvectors
+  AAᵀ = UΛᵤUᵀ  →  columns of U are eigenvectors
+
+Key result: the r nonzero eigenvalues of AᵀA and AAᵀ are IDENTICAL.</div>
+<p>Proof sketch: if $A\vec{v} = \sigma\vec{u}$, then $AA^T(A\vec{v}) = A(A^TA\vec{v}) = A\lambda\vec{v} = \lambda A\vec{v}$, so $\lambda$ is also an eigenvalue of $AA^T$.</p>
+</div>
+
+<div class="section-head"><h2>The SVD</h2></div>
+
+<div class="formula-block">
+<h3>SVD Factorization</h3>
+<div class="math-display">$$A = U\Sigma V^T \qquad A \in \mathbb{R}^{m \times n}$$</div>
+<div class="math-display">U ∈ ℝ^{m×m}: orthogonal (UᵀU = UUᵀ = I), columns = left singular vectors
+Σ ∈ ℝ^{m×n}: "diagonal" (σᵢⱼ = 0 for i≠j), diagonal entries σⱼ ≥ 0
+V ∈ ℝ^{n×n}: orthogonal (VᵀV = VVᵀ = I), columns = right singular vectors
+
+σ₁ ≥ σ₂ ≥ ··· ≥ σᵣ > 0 = σᵣ₊₁ = ··· where r = rank(A)</div>
+<p>The singular values $\sigma_j = \sqrt{\lambda_j}$ are the positive square roots of the nonzero eigenvalues of $A^TA$ (equivalently $AA^T$). MATLAB: <code>[U,S,V] = svd(A)</code>.</p>
+</div>
+
+<div class="section-head"><h2>Matrix Spaces from the SVD</h2></div>
+
+<div class="formula-block">
+<h3>Four Fundamental Spaces</h3>
+<div class="math-display">Column space of A:       first r columns of U  (r = rank)
+Left null space of A:    last (m−r) columns of U
+Row space of A:          first r columns of V
+Null space of A:         last (n−r) columns of V  ← zero singular values
+
+Dimensions:  col(A) = r,  null(A) = n−r,  row(A) = r,  left-null(A) = m−r</div>
+<p>The null space comes from the <em>last</em> columns of $V$ — those corresponding to zero singular values. If $\sigma_j = 0$, then $V$'s $j$-th column is a basis vector for $\mathcal{N}(A)$.</p>
+</div>
+
+<div class="section-head"><h2>Eckart-Young: Low-Rank Approximation</h2></div>
+
+<div class="formula-block">
+<h3>SVD as a Series</h3>
+<div class="math-display">$$A = \sum_{j=1}^r \sigma_j \vec{u}_j \vec{v}_j^T = \sigma_1\vec{u}_1\vec{v}_1^T + \sigma_2\vec{u}_2\vec{v}_2^T + \cdots + \sigma_r\vec{u}_r\vec{v}_r^T$$</div>
+<p>Each term $\sigma_j\vec{u}_j\vec{v}_j^T$ is a rank-1 matrix. The Eckart-Young theorem says the optimal rank-$p$ approximation to $A$ is the first $p$ terms of this series — truncating to the $p$ largest singular values.</p>
+</div>
+
+<div class="section-head"><h2>Key SVD Properties</h2></div>
+
+<div class="key-facts">
+<h3>Properties Checklist</h3>
+<ul>
+<li>$\text{rank}(A) = $ number of nonzero singular values</li>
+<li>Nonzero eigenvalues of $A^TA$ and $AA^T$ are identical — but $AA^T$ has $(m-n)$ extra zero eigenvalues when $m > n$</li>
+<li>Therefore: eigenvalues of $A^TA \neq$ eigenvalues of $AA^T$ in general (P8.1 is <em>false</em>)</li>
+<li>Removing a zero row does NOT change nonzero singular values (P8.3 is <em>true</em> for zero rows)</li>
+<li>Singular values are always non-negative — they don't tell you the sign of eigenvalues of $A$</li>
+<li>If $A$ is square and diagonalizable: $U = V$ (same eigenvectors, just different names)</li>
+<li>SVD is not unique: signs of columns of $U$ and $V$ can flip simultaneously</li>
+</ul>
+</div>
+
+<div class="section-head"><h2>Practice Problems</h2></div>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 3 · Q1</span>
+<span class="q-text">$A_1 = \begin{bmatrix}0&2\\2&0\\4&4\end{bmatrix}$, $A_1^TA_1 = \begin{bmatrix}20&16\\16&20\end{bmatrix}$. Find the singular values.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Eigenvalues of $A_1^TA_1$: $\lambda^2 - 40\lambda + (400-256) = 0 \Rightarrow \lambda^2 - 40\lambda + 144 = 0$<br>
+$\lambda = \frac{40 \pm \sqrt{1600-576}}{2} = \frac{40 \pm 32}{2}$, so $\lambda_1 = 36$, $\lambda_2 = 4$.<br><br>
+<strong>$\sigma_1 = \sqrt{36} = 6$, $\sigma_2 = \sqrt{4} = 2$</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 3 · Q3</span>
+<span class="q-text">$\sigma_1 \approx 33.61$, $\sigma_2 \approx 11.04$, $\sigma_3 \approx 2.84$. How many components explain ≥96% of variance?</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+$\lambda_j = \sigma_j^2$: $\lambda_1 \approx 1129.6$, $\lambda_2 \approx 121.9$, $\lambda_3 \approx 8.1$. Total $\approx 1259.6$.<br>
+$p=1$: $1129.6/1259.6 \approx 89.7\%$ — not enough.<br>
+$p=2$: $(1129.6+121.9)/1259.6 \approx 99.4\%$ — exceeds 96%.<br><br>
+<strong>$p = 2$ components</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 3 · Q5</span>
+<span class="q-text">$A_5 = \text{diag}(1,2,3,0)_{4\times 3}$. Which of P5.1 (eigenvalues of $A^TA$ and $AA^T$ identical), P5.2 (nonzero singular values are 3, 2, 1), P5.3 (removing last row leaves nonzero singular values unchanged) are true?</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+<strong>P5.1 FALSE:</strong> $A_5^TA_5 \in \mathbb{R}^{3\times 3}$ has eigenvalues $\{1,4,9\}$. $A_5A_5^T \in \mathbb{R}^{4\times 4}$ has eigenvalues $\{1,4,9,0\}$. Not identical — $AA^T$ has an extra zero.<br><br>
+<strong>P5.2 TRUE:</strong> Nonzero singular values = $\sqrt{9}=3$, $\sqrt{4}=2$, $\sqrt{1}=1$. ✓<br><br>
+<strong>P5.3 TRUE:</strong> The last row of $A_5$ is all zeros. Removing it doesn't change the singular values. ✓<br><br>
+<strong>Answer: P5.2 and P5.3, not P5.1</strong>
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">W26 Test 3 · Q6</span>
+<span class="q-text">$A_6$ has singular values $12.4, 11.687, 5.713, 0$. Characterize the definiteness of $A_6$.</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+<strong>Insufficient information.</strong><br><br>
+Singular values are eigenvalues of $A_6^TA_6$ (always non-negative). They don't tell us the eigenvalues of $A_6$ itself, which could be positive or negative. $\sigma_4 = 0$ means $A_6$ is singular, but that alone doesn't determine PSD, PD, or indefinite status.
+</div>
+</div>
+</details>
+
+<details class="question">
+<summary class="q-header">
+<span class="q-tag">2025 Final · Q6</span>
+<span class="q-text">$A_6$ has a 2D null space. $V_6$ is $4\times 4$. Which matrix $N$ derived from $V_6$ is a basis for $\text{null}(A_6)$?</span>
+<span class="q-icon">+</span>
+</summary>
+<div class="q-answer">
+<div class="answer-label">Worked Answer</div>
+<div class="answer-content">
+Null space basis = right singular vectors corresponding to $\sigma = 0$. Since the null space is 2D (2 zero singular values), we want the <strong>last 2 columns of $V_6$</strong> (columns 3 and 4 of the $4\times 4$ matrix $V_6$). Answer: (c).
+</div>
+</div>
+</details>
+
+</div>
+<footer><span>CISC 271 · Singular Value Decomposition</span><a href="index.html" style="color:var(--muted);text-decoration:none;">← Back to Home</a></footer>
+</body></html>

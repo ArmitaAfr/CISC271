@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var t = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CISC 271 — Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root {
+  --bg: #f7f5f0;
+  --bg2: #ffffff;
+  --bg3: #eeece6;
+  --border: #d8d4c8;
+  --text: #1a1814;
+  --muted: #6b6560;
+  --ink: #2c2820;
+  --red: #c0392b;
+  --blue: #1a4a7a;
+  --green: #1a5c3a;
+  --amber: #8b5e00;
+  --purple: #4a1a7a;
+  --teal: #0a5c5c;
+}
+
+/* ── DARK MODE ────────────── */
+[data-theme="dark"] {
+  --bg: #0f0e0c;
+  --bg2: #1a1814;
+  --bg3: #232018;
+  --border: #332e28;
+  --text: #e8e4d8;
+  --muted: #8a8070;
+  --ink: #f0ece0;
+}
+[data-theme="dark"] .topbar { background: #0a0908; }
+[data-theme="dark"] .exam-section { background: #0a0908; }
+[data-theme="dark"] .exam-insight { background: #1a1814; }
+[data-theme="dark"] .stat-box { background: #1a1814; border-color: #332e28; }
+[data-theme="dark"] .topic-card { background: #1a1814; }
+[data-theme="dark"] .topic-card:hover { background: #232018; }
+[data-theme="dark"] footer { background: #232018; border-color: #332e28; }
+[data-theme="dark"] .pct-track { background: #2c2820; }
+[data-theme="dark"] .exam-q { border-color: #2c2820; }
+[data-theme="dark"] .q-bar { background: #2c2820; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.25s, color 0.25s;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--ink);
+  color: #e8e4d8;
+  padding: 10px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.topbar-links { display: flex; gap: 24px; }
+.topbar-links a {
+  color: #b8b0a0;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.topbar-links a:hover { color: #e8e4d8; }
+
+/* HERO */
+.hero {
+  padding: 80px 48px 60px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+.hero p {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.stat-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--ink);
+  display: block;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* DIVIDER */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0 48px;
+}
+
+/* TOPICS SECTION */
+.section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 60px 48px;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.section-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.section-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--ink);
+}
+
+/* TOPIC GRID */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.topic-card {
+  background: var(--bg2);
+  transition: background 0.15s;
+  padding: 28px;
+  text-decoration: none;
+  color: var(--text);
+  display: block;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.topic-card:hover {
+  background: var(--bg3);
+}
+
+.card-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+
+.card-color {
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+  margin-bottom: 14px;
+}
+
+.topic-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--ink);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.topic-card p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.card-footer {
+  margin-top: 16px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  background: var(--bg3);
+}
+
+/* EXAM ANALYSIS */
+.exam-section {
+  background: var(--ink);
+  color: #e8e4d8;
+  padding: 60px 48px;
+}
+
+.exam-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.exam-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #c0392b;
+  margin-bottom: 12px;
+}
+
+.exam-section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  color: #f0ece0;
+  margin-bottom: 8px;
+}
+
+.exam-section .subtitle {
+  color: #8a8070;
+  font-size: 14px;
+  margin-bottom: 48px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.exam-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.exam-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.exam-q {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 1px solid #2c2820;
+}
+
+.exam-q:last-child { border-bottom: none; }
+
+.q-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: #8a8070;
+  letter-spacing: 0.05em;
+  padding-top: 2px;
+}
+
+.q-content strong {
+  display: block;
+  font-size: 14px;
+  color: #e8e4d8;
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+
+.q-content span {
+  font-size: 12px;
+  color: #8a8070;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.q-bar {
+  height: 2px;
+  background: #2c2820;
+  margin-top: 6px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.q-bar-fill {
+  height: 100%;
+  border-radius: 1px;
+}
+
+.exam-insight {
+  background: #2c2820;
+  border-radius: 4px;
+  padding: 28px;
+  font-size: 13px;
+  color: #a0988a;
+  line-height: 1.75;
+  align-self: start;
+  position: sticky;
+  top: 20px;
+}
+
+.exam-insight h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: #e8e4d8;
+  margin-bottom: 16px;
+}
+
+.insight-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.insight-item:last-child { margin-bottom: 0; }
+
+.insight-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.topic-pct {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.pct-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.pct-label {
+  width: 140px;
+  color: #8a8070;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.pct-track {
+  flex: 1;
+  height: 4px;
+  background: #3a3428;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pct-fill { height: 100%; border-radius: 2px; }
+
+.pct-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #a0988a;
+  width: 36px;
+  text-align: right;
+}
+
+/* FOOTER */
+footer {
+  background: var(--bg3);
+  border-top: 1px solid var(--border);
+  padding: 24px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 768px) {
+  .hero, .section { padding: 40px 20px; }
+  .topbar { padding: 10px 20px; }
+  .hero { grid-template-columns: 1fr; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .exam-section { padding: 40px 20px; }
+  .exam-grid { grid-template-columns: 1fr; }
+  .divider { margin: 0 20px; }
+  footer { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>CISC 271 · Linear Data Analysis · Winter 2026</span>
+  <div class="topbar-links">
+    <a href="01-eigenvalues.html">Eigenvalues</a>
+    <a href="02-graphs.html">Graphs</a>
+    <a href="03-vectorspaces.html">Spaces</a>
+    <a href="04-projection.html">Projection</a>
+    <a href="05-svd.html">SVD</a>
+    <a href="06-pca.html">PCA</a>
+    <a href="07-classification.html">Classification</a>
+    <a href="08-neuron.html">Neuron</a>
+    <a href="00-reference.html" style="color:#c0392b; font-weight:600;">Reference</a>
+  <button onclick="toggleTheme()" id="themeBtn" style="margin-left:16px;background:transparent;border:1px solid #3a3428;color:#8a8070;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;padding:4px 10px;border-radius:3px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:border-color .2s,color .2s;white-space:nowrap;" onmouseover="this.style.borderColor='#e8e4d8';this.style.color='#e8e4d8'" onmouseout="this.style.borderColor='#3a3428';this.style.color='#8a8070'"><span id="themeIcon">☀</span><span id="themeLabel">LIGHT</span></button>
+  </div>
+</div>
+
+<div class="hero">
+  <div>
+    <div class="hero-eyebrow">Queen's University · School of Computing</div>
+    <h1>CISC 271<br>Study Guide</h1>
+    <p>Complete notes and worked problems for every topic in the course — eigenvalues, SVD, PCA, regression, classification, and more. Built directly from Professor Ellis's course notes.</p>
+  </div>
+  <div>
+    <div class="hero-stats">
+      <div class="stat-box">
+        <span class="stat-num">8</span>
+        <div class="stat-label">Topics</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">30+</span>
+        <div class="stat-label">Worked Problems</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">4</span>
+        <div class="stat-label">Exams Covered</div>
+      </div>
+    </div>
+    <div style="margin-top:16px; background:var(--bg2); border:1px solid var(--border); padding:18px; border-radius:4px; font-size:13px; color:var(--muted); line-height:1.7;">
+      <strong style="color:var(--ink); display:block; margin-bottom:6px;">How to use this guide</strong>
+      Each topic page has: full theory with LaTeX formulas, conceptual explanations, and practice questions with fully worked answers. Click any card below to get started.
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Course Topics</h2>
+  </div>
+
+  <div class="topic-grid">
+
+    <a href="01-eigenvalues.html" class="topic-card">
+      <div class="card-num">CLASSES 2 · 7 · 8</div>
+      <div class="card-color" style="background:#c0392b"></div>
+      <h3>Eigenvalues &amp; Eigenvectors</h3>
+      <p>Characteristic polynomials, trace and determinant relations, diagonalization, spectral decomposition, positive definite matrices, quadratic forms, and covariance.</p>
+      <div class="card-footer">
+        <span class="chip">$A\vec{v}=\lambda\vec{v}$</span>
+        <span class="chip">tr = Σλ</span>
+        <span class="chip">Spectral Thm</span>
+        <span class="chip">PSD / PD</span>
+      </div>
+    </a>
+
+    <a href="02-graphs.html" class="topic-card">
+      <div class="card-num">CLASS 3</div>
+      <div class="card-color" style="background:#4a1a7a"></div>
+      <h3>Graphs &amp; Laplacian Matrix</h3>
+      <p>Graph definitions, adjacency matrix, degree matrix, Laplacian $L = D - A$, eigenvalues of $L$, number of components, Fiedler vector, and spectral clustering.</p>
+      <div class="card-footer">
+        <span class="chip">$L = D - A$</span>
+        <span class="chip">Fiedler Vector</span>
+        <span class="chip">Clustering</span>
+      </div>
+    </a>
+
+    <a href="03-vectorspaces.html" class="topic-card">
+      <div class="card-num">CLASSES 4 · 5</div>
+      <div class="card-color" style="background:#1a4a7a"></div>
+      <h3>Vector Spaces &amp; Bases</h3>
+      <p>Column space, null space, RREF, rank-nullity theorem, linear independence, orthogonal bases, orthonormal bases, and orthogonal complement subspaces.</p>
+      <div class="card-footer">
+        <span class="chip">Col(A)</span>
+        <span class="chip">Null(A)</span>
+        <span class="chip">RREF</span>
+        <span class="chip">Rank-Nullity</span>
+      </div>
+    </a>
+
+    <a href="04-projection.html" class="topic-card">
+      <div class="card-num">CLASSES 10 · 11 · 12 · 13</div>
+      <div class="card-color" style="background:#1a5c3a"></div>
+      <h3>Projection &amp; Linear Regression</h3>
+      <p>Standardized data, orthogonal projection to 1D and subspaces, normal equations, residual error, RMS, Hooke's Law, regression with/without intercept, and cross-validation.</p>
+      <div class="card-footer">
+        <span class="chip">$A^TA\vec{w}=A^T\vec{c}$</span>
+        <span class="chip">A*(A\c)</span>
+        <span class="chip">k-fold CV</span>
+      </div>
+    </a>
+
+    <a href="05-svd.html" class="topic-card">
+      <div class="card-num">CLASSES 14 · 16</div>
+      <div class="card-color" style="background:#0a5c5c"></div>
+      <h3>Singular Value Decomposition</h3>
+      <p>Derivation from transpose products, left/right singular vectors, matrix spaces from SVD, low-rank approximation (Eckart-Young), polar decomposition, SVD properties.</p>
+      <div class="card-footer">
+        <span class="chip">$A=U\Sigma V^T$</span>
+        <span class="chip">σ = √λ</span>
+        <span class="chip">Eckart-Young</span>
+        <span class="chip">Null Space</span>
+      </div>
+    </a>
+
+    <a href="06-pca.html" class="topic-card">
+      <div class="card-num">CLASSES 17 · 19</div>
+      <div class="card-color" style="background:#8b5e00"></div>
+      <h3>PCA &amp; Dimensionality Reduction</h3>
+      <p>Zero-mean data, scatter matrix, covariance eigenvalues, PCA as SVD, loading vectors, scores, explained variance, scree plot, and dimensionality reduction.</p>
+      <div class="card-footer">
+        <span class="chip">$M = A - \bar{A}$</span>
+        <span class="chip">$\vec{z}_j = \sigma_j\vec{u}_j$</span>
+        <span class="chip">Scree Plot</span>
+      </div>
+    </a>
+
+    <a href="07-classification.html" class="topic-card">
+      <div class="card-num">CLASSES 20 · 21 · 22 · 23 · 25</div>
+      <div class="card-color" style="background:#c0392b"></div>
+      <h3>Classification &amp; Clustering</h3>
+      <p>k-means algorithm, hyperplane from centroids, unit normal form, signed distance, logistic probability, confusion matrix, sensitivity/specificity, ROC curve, AUC.</p>
+      <div class="card-footer">
+        <span class="chip">k-means</span>
+        <span class="chip">Confusion Matrix</span>
+        <span class="chip">ROC / AUC</span>
+        <span class="chip">Logistic</span>
+      </div>
+    </a>
+
+    <a href="08-neuron.html" class="topic-card">
+      <div class="card-num">CLASSES 26 · 28 · 29 · 30 · 31</div>
+      <div class="card-color" style="background:#4a1a7a"></div>
+      <h3>Artificial Neuron &amp; Kernel Methods</h3>
+      <p>Feed-forward computation, logistic activation, residual error, backpropagation term, gradient descent, weight update, Gram matrix, kernel functions (linear, quadratic, Gaussian).</p>
+      <div class="card-footer">
+        <span class="chip">φ(u)=σ(u)</span>
+        <span class="chip">Backprop</span>
+        <span class="chip">Gram Matrix</span>
+        <span class="chip">Kernels</span>
+      </div>
+    </a>
+
+    <a href="00-reference.html" class="topic-card" style="background:#2c2820; border-color:#3a3428; grid-column: 1 / -1;">
+      <div class="card-num" style="color:#8a8070">COURSE SUMMARY · CLASS 34</div>
+      <div class="card-color" style="background:#c0392b"></div>
+      <h3 style="color:#f0ece0">Complete Reference Sheet</h3>
+      <p style="color:#8a8070">Every formula from the course on one page. Eigenvalues, SVD, PCA, projection, classification, neuron — all key equations for fast last-minute review before the exam.</p>
+      <div class="card-footer">
+        <span class="chip" style="border-color:#3a3428;background:#2c2820;color:#8a8070">All Topics</span>
+        <span class="chip" style="border-color:#3a3428;background:#2c2820;color:#8a8070">Quick Review</span>
+        <span class="chip" style="border-color:#3a3428;background:#2c2820;color:#8a8070">From Prof. Ellis Notes</span>
+      </div>
+    </a>
+
+  </div>
+</div>
+
+<div class="exam-section">
+  <div class="exam-inner">
+    <div class="exam-eyebrow">Exam Analysis</div>
+    <h2>2025 Final Exam Breakdown</h2>
+    <p class="subtitle">April 10, 2025 · 14 questions · 3 hours · Casio FX-991 only</p>
+
+    <div class="exam-grid">
+      <div class="exam-questions">
+        <div class="exam-q">
+          <div class="q-badge">Q1 · 6pts</div>
+          <div class="q-content">
+            <strong>Eigenvalue perturbation — lower triangular 2×2</strong>
+            <span>Both eigenvalues change (diagonal entries = λ)</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#c0392b"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q2 · 6pts</div>
+          <div class="q-content">
+            <strong>Spectral decomposition — columns of P for symmetric A</strong>
+            <span>Columns are orthogonal (symmetric → ortho eigenvectors)</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#c0392b"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q3 · 3pts</div>
+          <div class="q-content">
+            <strong>Definition of projection into a vector space</strong>
+            <span>Find weights that minimize Euclidean distance to c</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:50%;background:#1a5c3a"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q4 · 6pts</div>
+          <div class="q-content">
+            <strong>Projection error — 4×2 matrix</strong>
+            <span>Solve normal equation, compute e = c − Aw</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#1a5c3a"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q5 · 6pts</div>
+          <div class="q-content">
+            <strong>Hooke's Law regression — no intercept</strong>
+            <span>k = aᵀc / aᵀa</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#1a5c3a"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q6 · 3pts</div>
+          <div class="q-content">
+            <strong>SVD null space — last columns of V</strong>
+            <span>Null space = right singular vectors with σ = 0</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:50%;background:#0a5c5c"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q7 · 6pts</div>
+          <div class="q-content">
+            <strong>SVD — find U and V from transpose products</strong>
+            <span>Eigenvectors of AAᵀ → U, AᵀA → V</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#0a5c5c"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q8 · 3pts</div>
+          <div class="q-content">
+            <strong>SVD properties P8.1 / P8.2 / P8.3</strong>
+            <span>P8.1 false (AAᵀ has extra zero eigenvalues)</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:50%;background:#0a5c5c"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q9 · 6pts</div>
+          <div class="q-content">
+            <strong>PCA first score from SVD of M</strong>
+            <span>z₁ = σ₁u₁</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#8b5e00"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q10 · 6pts</div>
+          <div class="q-content">
+            <strong>PCA explained variance — effective dimension</strong>
+            <span>Cumulative σ²ⱼ / Σσ²ⱼ ≥ θ</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#8b5e00"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q11 · 6pts</div>
+          <div class="q-content">
+            <strong>Hyperplane bias from two centroids</strong>
+            <span>m = g₁−g₂, h = midpoint, c = −hᵀm/‖m‖</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#c0392b"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q12 · 6pts</div>
+          <div class="q-content">
+            <strong>Logistic probability from (m, b) hyperplane</strong>
+            <span>Normalize to unit form, compute p = σ(d)</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#c0392b"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q13 · 6pts</div>
+          <div class="q-content">
+            <strong>Confusion matrix with threshold θ = 2</strong>
+            <span>Classify each point, count TP/FP/TN/FN</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:100%;background:#c0392b"></div></div>
+          </div>
+        </div>
+        <div class="exam-q">
+          <div class="q-badge">Q14 · 3pts</div>
+          <div class="q-content">
+            <strong>Neuron residual errors with logistic activation</strong>
+            <span>r_i = y_i − φ(xᵢw)</span>
+            <div class="q-bar"><div class="q-bar-fill" style="width:50%;background:#4a1a7a"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="exam-insight">
+          <h3>Topic Distribution</h3>
+          <div class="topic-pct">
+            <div class="pct-row">
+              <span class="pct-label">CLASSIFICATION</span>
+              <div class="pct-track"><div class="pct-fill" style="width:33%;background:#c0392b"></div></div>
+              <span class="pct-value">~33%</span>
+            </div>
+            <div class="pct-row">
+              <span class="pct-label">PROJECTION/REGRESSION</span>
+              <div class="pct-track"><div class="pct-fill" style="width:24%;background:#1a5c3a"></div></div>
+              <span class="pct-value">~24%</span>
+            </div>
+            <div class="pct-row">
+              <span class="pct-label">SVD</span>
+              <div class="pct-track"><div class="pct-fill" style="width:19%;background:#0a5c5c"></div></div>
+              <span class="pct-value">~19%</span>
+            </div>
+            <div class="pct-row">
+              <span class="pct-label">PCA</span>
+              <div class="pct-track"><div class="pct-fill" style="width:19%;background:#8b5e00"></div></div>
+              <span class="pct-value">~19%</span>
+            </div>
+            <div class="pct-row">
+              <span class="pct-label">EIGENVALUES</span>
+              <div class="pct-track"><div class="pct-fill" style="width:19%;background:#c0392b"></div></div>
+              <span class="pct-value">~19%</span>
+            </div>
+          </div>
+
+          <h3 style="margin-top:28px; font-size:16px;">Key Takeaways</h3>
+          <div style="margin-top:12px">
+            <div class="insight-item">
+              <div class="insight-dot"></div>
+              <span>Triangular matrix eigenvalue trick appears on <em>every</em> test — diagonal entries are the eigenvalues. Know this cold.</span>
+            </div>
+            <div class="insight-item">
+              <div class="insight-dot"></div>
+              <span>Projection/regression questions (Q3–Q5) are very similar to HW4 and Test 2. Practice the normal equation by hand.</span>
+            </div>
+            <div class="insight-item">
+              <div class="insight-dot"></div>
+              <span>SVD null space question reappears in both Test 3 and the final. The null space = last columns of V (zero σ rows).</span>
+            </div>
+            <div class="insight-item">
+              <div class="insight-dot"></div>
+              <span>PCA score formula $\vec{z}_1 = \sigma_1 \vec{u}_1$ is tested directly — it comes from the SVD of the zero-mean data M.</span>
+            </div>
+            <div class="insight-item">
+              <div class="insight-dot"></div>
+              <span>Logistic probability: always convert to unit normal first ($\vec{n} = \vec{m}/\|\vec{m}\|$, $c = b/\|\vec{m}\|$), then apply sigmoid.</span>
+            </div>
+            <div class="insight-item">
+              <div class="insight-dot"></div>
+              <span>Kernel PCA (HW11) did NOT appear on the 2025 final but is in the syllabus — expect it on the 2026 final.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>CISC 271 · Winter 2026 · From Professor Ellis's Course Notes</span>
+  <span>8 TOPICS · 14 EXAM QUESTIONS ANALYZED</span>
+</footer>
+
+<script>
+(function(){
+  var saved = localStorage.getItem('cisc271-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  function updateBtn(theme){
+    var icon = document.getElementById('themeIcon');
+    var label = document.getElementById('themeLabel');
+    if(!icon || !label) return;
+    if(theme === 'dark'){ icon.textContent = '☀'; label.textContent = 'LIGHT'; }
+    else { icon.textContent = '☾'; label.textContent = 'DARK'; }
+  }
+  document.addEventListener('DOMContentLoaded', function(){ updateBtn(saved); });
+  window.toggleTheme = function(){
+    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('cisc271-theme', next);
+    updateBtn(next);
+  };
+})();
+</script>
+</body>
+</html>
